@@ -1,0 +1,65 @@
+name: Build APK dari ZIP
+on:
+  push:
+    paths: [".github/workflows/build-apk.yml", "*.zip"]
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: "Package ID"
+        required: false
+        default: "com.pocketnt.app.mod"
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    env:
+      POCKETNT_REQUIRE_ARM64EC: 1
+      POCKETNT_APP_ID: ${{ inputs.app_id || 'com.pocketnt.app.mod' }}
+    defaults:
+      run:
+        working-directory: src/PocketNT-0.5.6
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak source
+        working-directory: .
+        run: |
+          unzip -q PocketNT-0.5.6-android-gaming-rust-v2.zip -d src
+          chmod +x src/PocketNT-0.5.6/scripts/*.sh src/PocketNT-0.5.6/scripts/*.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Tes Rust
+        run: cargo test --manifest-path rust/pntgame/Cargo.toml
+      - name: Pasang toolchain
+        run: |
+          rustup target add aarch64-linux-android
+          sudo apt-get update -q && sudo apt-get install -yq ninja-build
+          pip install --break-system-packages ziglang==0.17.0 || pip install --break-system-packages ziglang
+          printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig >/dev/null
+          sudo chmod +x /usr/local/bin/zig && zig version
+          curl -fLsS -o /tmp/llvm-mingw.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz
+          echo "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be  /tmp/llvm-mingw.tar.xz" | sha256sum -c -
+          sudo mkdir -p /opt/llvm-mingw && sudo tar -xJf /tmp/llvm-mingw.tar.xz -C /opt/llvm-mingw --strip-components=1
+          echo "/opt/llvm-mingw/bin" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - name: Siapkan kunci tanda tangan
+        env:
+          KEYSTORE_B64: ${{ secrets.KEYSTORE_B64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$KEYSTORE_B64" ]; then
+            echo "$KEYSTORE_B64" | base64 -d > ~/.android/debug.keystore
+          else
+            keytool -genkeypair -keystore ~/.android/debug.keystore -storepass android -keypass android \
+              -alias androiddebugkey -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=PocketNT Mod"
+          fi
+      - name: Build APK
+        run: ./scripts/build_apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: PocketNT-APK
+          path: src/PocketNT-0.5.6/build-apk/PocketNT.apk
