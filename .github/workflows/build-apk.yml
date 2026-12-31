@@ -1,7 +1,7 @@
 name: Build APK dari ZIP
 on:
   push:
-    paths: [".github/workflows/build-apk.yml", "*.zip"]
+    paths: [".github/workflows/build-apk.yml", "*.zip", "fix.patch"]
   workflow_dispatch:
     inputs:
       app_id:
@@ -26,6 +26,7 @@ jobs:
         working-directory: .
         run: |
           unzip -q PocketNT-0.5.6-android-gaming-rust-v2.zip -d src
+          patch -p1 -d src < fix.patch
           chmod +x src/PocketNT-0.5.6/scripts/*.sh src/PocketNT-0.5.6/scripts/*.py
       - uses: actions/setup-java@v4
         with:
