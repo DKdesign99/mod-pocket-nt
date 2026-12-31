@@ -1,0 +1,74 @@
+name: Build WinJU APK
+on:
+  push:
+    paths: [".github/workflows/build-winju.yml", "WinJU-0.5.6.zip", "winju-fix.patch"]
+  workflow_dispatch:
+    inputs:
+      app_id:
+        description: "Package ID"
+        required: false
+        default: "com.winju.app"
+permissions:
+  contents: read
+jobs:
+  apk:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    defaults:
+      run:
+        working-directory: src/WinJU-0.5.6
+    env:
+      POCKETNT_REQUIRE_ARM64EC: 1
+      POCKETNT_APP_ID: ${{ github.event.inputs.app_id || 'com.winju.app' }}
+      POCKETNT_KEYSTORE: /home/runner/.android/winju.keystore
+      POCKETNT_KS_PASS: ${{ secrets.WINJU_KEYSTORE_PASS || 'android' }}
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ekstrak source
+        working-directory: .
+        run: |
+          unzip -q WinJU-0.5.6.zip -d src
+          patch -p1 -d src < winju-fix.patch
+          chmod +x src/WinJU-0.5.6/scripts/*.sh src/WinJU-0.5.6/scripts/*.py
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - name: Restore persistent WinJU signing keystore
+        uses: actions/cache@v4
+        with:
+          path: ~/.android/winju.keystore
+          key: winju-signing-keystore-v1
+      - name: Prepare signing keystore
+        env:
+          WINJU_KEYSTORE_BASE64: ${{ secrets.WINJU_KEYSTORE_BASE64 }}
+        run: |
+          mkdir -p ~/.android
+          if [ -n "$WINJU_KEYSTORE_BASE64" ]; then
+            echo "$WINJU_KEYSTORE_BASE64" | base64 -d > ~/.android/winju.keystore
+          elif [ ! -f ~/.android/winju.keystore ]; then
+            keytool -genkeypair -keystore ~/.android/winju.keystore \
+              -storepass "${POCKETNT_KS_PASS:-android}" -keypass "${POCKETNT_KS_PASS:-android}" \
+              -alias winju -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=WinJU Android"
+          fi
+      - name: Install Rust Android target, Ninja, Zig, llvm-mingw and Android SDK/NDK
+        run: |
+          rustup target add aarch64-linux-android
+          sudo apt-get update -q && sudo apt-get install -yq ninja-build
+          pip install --break-system-packages ziglang==0.17.0 || pip install --break-system-packages ziglang
+          printf '#!/bin/sh\nexec python3 -m ziglang "$@"\n' | sudo tee /usr/local/bin/zig >/dev/null
+          sudo chmod +x /usr/local/bin/zig && zig version
+          curl -fLsS -o /tmp/llvm-mingw.tar.xz https://github.com/mstorsjo/llvm-mingw/releases/download/20261215/llvm-mingw-20261215-ucrt-ubuntu-22.04-x86_64.tar.xz
+          echo "7f4e94c4c3a22644d55d161c15c3c0cb4aae2373a83af87e460bb8c0af7058be  /tmp/llvm-mingw.tar.xz" | sha256sum -c -
+          sudo mkdir -p /opt/llvm-mingw && sudo tar -xJf /tmp/llvm-mingw.tar.xz -C /opt/llvm-mingw --strip-components=1 && rm /tmp/llvm-mingw.tar.xz
+          echo "/opt/llvm-mingw/bin" >> "$GITHUB_PATH"
+          yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" "platforms;android-36" >/dev/null
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+      - name: Tes Rust
+        run: cargo test --manifest-path rust/pntgame/Cargo.toml
+      - name: Build WinJU Android APK
+        run: ./scripts/build_apk.sh
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WinJU-Android-APK
+          path: src/WinJU-0.5.6/build-apk/WinJU.apk

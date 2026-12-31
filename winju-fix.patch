@@ -1,0 +1,49 @@
+diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 05:24:40.658682622 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 05:24:40.743457548 +0700
+@@ -194,8 +194,7 @@
+             StringBuilder out = new StringBuilder();
+             if (lines != null && !lines.isEmpty()) {
+                 for (String line : lines) {
+-                    if (out.length() > 0) out.append('
+-');
++                    if (out.length() > 0) out.append('\n');
+                     out.append(line);
+                 }
+             } else {
+diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 05:24:40.658723514 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 05:24:40.742745032 +0700
+@@ -258,7 +258,7 @@
+         if (Gpu.unfit()) pb.environment().put("POCKETNT_GPU", "0");
+         if (Gpu.old()) pb.environment().put("POCKETNT_GPU_OLD", "1");
+         GamingMode.applyEnvironment(ctx, pb.environment());
+-        // Load custom NAME=value overrides from files/environment and C:\Users\user\Downloads\pocketnt.env in all builds.
++        // Load custom NAME=value overrides from files/environment and C:/Users/user/Downloads/pocketnt.env in all builds.
+         for (File more : new File[] {new File(ctx.getFilesDir(), "environment"), new File(root(), "Users/user/Downloads/pocketnt.env")}) {
+             if (!more.isFile()) continue;
+             try {
+diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 05:24:40.659291469 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 05:24:40.743022367 +0700
+@@ -24,7 +24,7 @@
+ import java.util.zip.ZipOutputStream;
+ 
+ /**
+- * Exports and restores C:\Users\user personal folders as a standard ZIP archive.
++ * Exports and restores C:/Users/user personal folders as a standard ZIP archive.
+  */
+ final class UserBackup {
+     static final int PICK_EXPORT = 6;
+diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 05:24:40.659405526 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 05:24:40.742939586 +0700
+@@ -160,7 +160,7 @@
+     }
+ 
+     /**
+-     * The Windows path of a file another app gave: always copied into C:\Users\user\Downloads so it appears
++     * The Windows path of a file another app gave: always copied into C:/Users/user/Downloads so it appears
+      * in the File Manager and runs reliably on Drive C:, falling back to Drive D: only if the stream is unreadable.
+      */
+     static String bring(Context ctx, Uri uri, boolean driveD) throws IOException {
