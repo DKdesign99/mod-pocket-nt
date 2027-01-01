@@ -32,6 +32,13 @@ jobs:
         with:
           distribution: temurin
           java-version: 21
+      - name: Ambil kunci v1 dari cache
+        if: env.POCKETNT_APP_ID == 'com.winju.app'
+        uses: actions/cache/restore@v4
+        with:
+          path: ~/.android/winju.keystore
+          key: winju-signing-keystore-v1
+          fail-on-cache-miss: true
       - name: Siapkan kunci tanda tangan dan versionCode
         env:
           KS_B64: ${{ secrets.WINJU_KEYSTORE_BASE64 }}
@@ -40,7 +47,10 @@ jobs:
           mkdir -p ~/.android
           echo "WINJU_VERSION_CODE=$((62 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           echo "POCKETNT_KEYSTORE=/home/runner/.android/winju.keystore" >> "$GITHUB_ENV"
-          if [ -n "$KS_B64" ]; then
+          if [ "$POCKETNT_APP_ID" = "com.winju.app" ]; then
+            echo "POCKETNT_KS_PASS=android" >> "$GITHUB_ENV"
+            echo "APK_NAME=WinJU-Update-v1" >> "$GITHUB_ENV"
+          elif [ -n "$KS_B64" ]; then
             echo "$KS_B64" | base64 -d > ~/.android/winju.keystore
             echo "POCKETNT_KS_PASS=${KS_PASS:-winju2026}" >> "$GITHUB_ENV"
             echo "APK_NAME=WinJU-Android-APK" >> "$GITHUB_ENV"
