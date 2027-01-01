@@ -1,4 +1,4 @@
-diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java
+diff -ru -x winju.keystore -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 12:49:59.293329169 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 12:49:59.362036569 +0700
 @@ -208,8 +208,7 @@
@@ -11,7 +11,7 @@ diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.jav
                      out.append(line);
                  }
              } else {
-diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java
+diff -ru -x winju.keystore -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 12:49:59.293382846 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 12:49:59.361486512 +0700
 @@ -286,7 +286,7 @@
@@ -23,7 +23,7 @@ diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/
          for (File more : new File[] {new File(ctx.getFilesDir(), "environment"), new File(root(), "Users/user/Downloads/pocketnt.env")}) {
              if (!more.isFile()) continue;
              try {
-diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java
+diff -ru -x winju.keystore -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 12:49:59.294106546 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 12:49:59.361684963 +0700
 @@ -24,7 +24,7 @@
@@ -35,7 +35,7 @@ diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.jav
   */
  final class UserBackup {
      static final int PICK_EXPORT = 6;
-diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java
+diff -ru -x winju.keystore -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 12:49:59.294223065 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 12:49:59.361580828 +0700
 @@ -160,7 +160,7 @@
@@ -47,7 +47,18 @@ diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.j
       * in the File Manager and runs reliably on Drive C:, falling back to Drive D: only if the stream is unreadable.
       */
      static String bring(Context ctx, Uri uri, boolean driveD) throws IOException {
-diff -ru -x winju.keystore a/WinJU-0.5.6/shell/snip.cpp b/WinJU-0.5.6/shell/snip.cpp
+diff -ru -x winju.keystore -x target -x Cargo.lock a/WinJU-0.5.6/kernel/src/win32k/host.cpp b/WinJU-0.5.6/kernel/src/win32k/host.cpp
+--- a/WinJU-0.5.6/kernel/src/win32k/host.cpp	2027-01-01 12:49:59.298779923 +0700
++++ b/WinJU-0.5.6/kernel/src/win32k/host.cpp	2027-01-01 12:52:08.679046694 +0700
+@@ -23,6 +23,7 @@
+ // Without one, input comes from the file or FIFO POCKETNT_INPUT, and the frame is also
+ // written to the BMP file POCKETNT_SCREEN when it has changed.
+ #include "host.hpp"
++#include "refresh.hpp"
+ 
+ #include "blend.hpp"
+ 
+diff -ru -x winju.keystore -x target -x Cargo.lock a/WinJU-0.5.6/shell/snip.cpp b/WinJU-0.5.6/shell/snip.cpp
 --- a/WinJU-0.5.6/shell/snip.cpp	2027-01-01 12:49:59.300055029 +0700
 +++ b/WinJU-0.5.6/shell/snip.cpp	2027-01-01 12:49:59.362384224 +0700
 @@ -176,7 +176,7 @@
