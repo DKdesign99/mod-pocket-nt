@@ -70,3 +70,29 @@ diff -ru -x winju.keystore a/WinJU-0.5.6/shell/snip.cpp b/WinJU-0.5.6/shell/snip
              HBRUSH bg = CreateSolidBrush(RGB(24, 24, 28));
              FillRect(mem, &tag, bg);
              DeleteObject(bg);
+diff -ru -x winju.keystore a/WinJU-0.5.6/shell/taskbar.cpp b/WinJU-0.5.6/shell/taskbar.cpp
+--- a/WinJU-0.5.6/shell/taskbar.cpp	2027-01-01 16:34:13.192371398 +0700
++++ b/WinJU-0.5.6/shell/taskbar.cpp	2027-01-01 16:38:23.137904531 +0700
+@@ -359,10 +359,10 @@
+     c.round({x, px(5), x + px(22), all.bottom - px(5)}, px(6), ui::kAccent);
+     c.text(L"W", {x, 0, x + px(22), all.bottom}, RGB(255, 255, 255), ui::font(11, true), DT_CENTER);
+     x += px(30);
+-    wchar_t app_name[96] = L"Finder";
++    wchar_t app_name[128] = L"Finder";
+     if (g_active && IsWindow(g_active)) {
+         title_of(g_active, app_name);
+-        if (!app_name[0]) lstrcpynW(app_name, L"Finder", 96);
++        if (!app_name[0]) lstrcpynW(app_name, L"Finder", 128);
+     }
+     c.text(app_name, {x, 0, x + px(140), all.bottom}, ui::kText, ui::font(12, true));
+     x += px(146);
+@@ -398,6 +398,9 @@
+     BitBlt(to, 0, 0, all.right, all.bottom, c.dc, 0, 0, SRCCOPY);
+ }
+ 
++static void explorer();
++static void menu(POINT at);
++
+ static LRESULT CALLBACK topbar_proc(HWND w, UINT msg, WPARAM wp, LPARAM lp) {
+     switch (msg) {
+         case WM_PAINT: {
