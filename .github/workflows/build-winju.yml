@@ -1,7 +1,7 @@
 name: Build WinJU APK
 on:
   push:
-    paths: [".github/workflows/build-winju.yml", "WinJU-0.5.6.zip", "winju-fix.patch"]
+    paths: [".github/workflows/build-winju.yml", "WinJU-0.5.6-v2.zip", "winju-v2-fix.patch"]
   workflow_dispatch:
     inputs:
       app_id:
@@ -20,36 +20,36 @@ jobs:
     env:
       POCKETNT_REQUIRE_ARM64EC: 1
       POCKETNT_APP_ID: ${{ github.event.inputs.app_id || 'com.winju.app' }}
-      POCKETNT_KEYSTORE: /home/runner/.android/winju.keystore
-      POCKETNT_KS_PASS: ${{ secrets.WINJU_KEYSTORE_PASS || 'android' }}
     steps:
       - uses: actions/checkout@v4
       - name: Ekstrak source
         working-directory: .
         run: |
-          unzip -q WinJU-0.5.6.zip -d src
-          patch -p1 -d src < winju-fix.patch
+          unzip -q WinJU-0.5.6-v2.zip -d src
+          patch -p1 -d src < winju-v2-fix.patch
           chmod +x src/WinJU-0.5.6/scripts/*.sh src/WinJU-0.5.6/scripts/*.py
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 21
-      - name: Restore persistent WinJU signing keystore
-        uses: actions/cache@v4
-        with:
-          path: ~/.android/winju.keystore
-          key: winju-signing-keystore-v1
-      - name: Prepare signing keystore
+      - name: Siapkan kunci tanda tangan dan versionCode
         env:
-          WINJU_KEYSTORE_BASE64: ${{ secrets.WINJU_KEYSTORE_BASE64 }}
+          KS_B64: ${{ secrets.WINJU_KEYSTORE_BASE64 }}
+          KS_PASS: ${{ secrets.WINJU_KEYSTORE_PASS }}
         run: |
           mkdir -p ~/.android
-          if [ -n "$WINJU_KEYSTORE_BASE64" ]; then
-            echo "$WINJU_KEYSTORE_BASE64" | base64 -d > ~/.android/winju.keystore
-          elif [ ! -f ~/.android/winju.keystore ]; then
-            keytool -genkeypair -keystore ~/.android/winju.keystore \
-              -storepass "${POCKETNT_KS_PASS:-android}" -keypass "${POCKETNT_KS_PASS:-android}" \
-              -alias winju -keyalg RSA -keysize 2048 -validity 3650 -dname "CN=WinJU Android"
+          echo "WINJU_VERSION_CODE=$((62 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "POCKETNT_KEYSTORE=/home/runner/.android/winju.keystore" >> "$GITHUB_ENV"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > ~/.android/winju.keystore
+            echo "POCKETNT_KS_PASS=${KS_PASS:-winju2026}" >> "$GITHUB_ENV"
+            echo "APK_NAME=WinJU-Android-APK" >> "$GITHUB_ENV"
+          else
+            echo "::warning::Secret WINJU_KEYSTORE_BASE64 belum ada. APK ini hanya untuk tes, jangan dipasang."
+            keytool -genkeypair -keystore ~/.android/winju.keystore -storepass android -keypass android \
+              -alias winju -keyalg RSA -keysize 2048 -validity 30 -dname "CN=WinJU Test"
+            echo "POCKETNT_KS_PASS=android" >> "$GITHUB_ENV"
+            echo "APK_NAME=WinJU-TES-jangan-dipasang" >> "$GITHUB_ENV"
           fi
       - name: Install Rust Android target, Ninja, Zig, llvm-mingw and Android SDK/NDK
         run: |
@@ -70,5 +70,5 @@ jobs:
         run: ./scripts/build_apk.sh
       - uses: actions/upload-artifact@v4
         with:
-          name: WinJU-Android-APK
+          name: ${{ env.APK_NAME }}
           path: src/WinJU-0.5.6/build-apk/WinJU.apk
