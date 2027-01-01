@@ -1,4 +1,4 @@
-diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java
+diff -ru -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 05:24:40.658682622 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 05:24:40.743457548 +0700
 @@ -194,8 +194,7 @@
@@ -11,7 +11,7 @@ diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/ap
                      out.append(line);
                  }
              } else {
-diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java
+diff -ru -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 05:24:40.658723514 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 05:24:40.742745032 +0700
 @@ -258,7 +258,7 @@
@@ -23,7 +23,7 @@ diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/sr
          for (File more : new File[] {new File(ctx.getFilesDir(), "environment"), new File(root(), "Users/user/Downloads/pocketnt.env")}) {
              if (!more.isFile()) continue;
              try {
-diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java
+diff -ru -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 05:24:40.659291469 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 05:24:40.743022367 +0700
 @@ -24,7 +24,7 @@
@@ -35,7 +35,7 @@ diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/ap
   */
  final class UserBackup {
      static final int PICK_EXPORT = 6;
-diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java
+diff -ru -x target -x Cargo.lock a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java
 --- a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 05:24:40.659405526 +0700
 +++ b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 05:24:40.742939586 +0700
 @@ -160,7 +160,7 @@
@@ -47,3 +47,15 @@ diff -ru a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/
       * in the File Manager and runs reliably on Drive C:, falling back to Drive D: only if the stream is unreadable.
       */
      static String bring(Context ctx, Uri uri, boolean driveD) throws IOException {
+diff -ru -x target -x Cargo.lock a/WinJU-0.5.6/shell/snip.cpp b/WinJU-0.5.6/shell/snip.cpp
+--- a/WinJU-0.5.6/shell/snip.cpp	2027-01-01 05:24:40.665330484 +0700
++++ b/WinJU-0.5.6/shell/snip.cpp	2027-01-01 09:13:20.721134162 +0700
+@@ -176,7 +176,7 @@
+ 
+             wchar_t dims[48];
+             wsprintfW(dims, L"%d x %d", sw, sh);
+-            RECT tag{sel.left, std::max(0, sel.top - px(24)), sel.left + px(96), std::max(px(22), sel.top - px(2))};
++            RECT tag{sel.left, std::max<LONG>(0, sel.top - px(24)), sel.left + px(96), std::max<LONG>(px(22), sel.top - px(2))};
+             HBRUSH bg = CreateSolidBrush(RGB(24, 24, 28));
+             FillRect(mem, &tag, bg);
+             DeleteObject(bg);
