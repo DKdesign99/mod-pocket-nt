@@ -1,0 +1,61 @@
+diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 12:49:59.293329169 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/GamingMode.java	2027-01-01 12:49:59.362036569 +0700
+@@ -208,8 +208,7 @@
+             StringBuilder out = new StringBuilder();
+             if (lines != null && !lines.isEmpty()) {
+                 for (String line : lines) {
+-                    if (out.length() > 0) out.append('
+-');
++                    if (out.length() > 0) out.append('\n');
+                     out.append(line);
+                 }
+             } else {
+diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 12:49:59.293382846 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/Kernel.java	2027-01-01 12:49:59.361486512 +0700
+@@ -286,7 +286,7 @@
+         if (Gpu.unfit()) pb.environment().put("POCKETNT_GPU", "0");
+         if (Gpu.old()) pb.environment().put("POCKETNT_GPU_OLD", "1");
+         GamingMode.applyEnvironment(ctx, pb.environment());
+-        // Load custom NAME=value overrides from files/environment and C:\Users\user\Downloads\pocketnt.env in all builds.
++        // Load custom NAME=value overrides from files/environment and C:/Users/user/Downloads/pocketnt.env in all builds.
+         for (File more : new File[] {new File(ctx.getFilesDir(), "environment"), new File(root(), "Users/user/Downloads/pocketnt.env")}) {
+             if (!more.isFile()) continue;
+             try {
+diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 12:49:59.294106546 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/UserBackup.java	2027-01-01 12:49:59.361684963 +0700
+@@ -24,7 +24,7 @@
+ import java.util.zip.ZipOutputStream;
+ 
+ /**
+- * Exports and restores C:\Users\user personal folders as a standard ZIP archive.
++ * Exports and restores C:/Users/user personal folders as a standard ZIP archive.
+  */
+ final class UserBackup {
+     static final int PICK_EXPORT = 6;
+diff -ru -x winju.keystore a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java
+--- a/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 12:49:59.294223065 +0700
++++ b/WinJU-0.5.6/app/src/com/pocketnt/app/WindowsFiles.java	2027-01-01 12:49:59.361580828 +0700
+@@ -160,7 +160,7 @@
+     }
+ 
+     /**
+-     * The Windows path of a file another app gave: always copied into C:\Users\user\Downloads so it appears
++     * The Windows path of a file another app gave: always copied into C:/Users/user/Downloads so it appears
+      * in the File Manager and runs reliably on Drive C:, falling back to Drive D: only if the stream is unreadable.
+      */
+     static String bring(Context ctx, Uri uri, boolean driveD) throws IOException {
+diff -ru -x winju.keystore a/WinJU-0.5.6/shell/snip.cpp b/WinJU-0.5.6/shell/snip.cpp
+--- a/WinJU-0.5.6/shell/snip.cpp	2027-01-01 12:49:59.300055029 +0700
++++ b/WinJU-0.5.6/shell/snip.cpp	2027-01-01 12:49:59.362384224 +0700
+@@ -176,7 +176,7 @@
+ 
+             wchar_t dims[48];
+             wsprintfW(dims, L"%d x %d", sw, sh);
+-            RECT tag{sel.left, std::max(0, sel.top - px(24)), sel.left + px(96), std::max(px(22), sel.top - px(2))};
++            RECT tag{sel.left, std::max<LONG>(0, sel.top - px(24)), sel.left + px(96), std::max<LONG>(px(22), sel.top - px(2))};
+             HBRUSH bg = CreateSolidBrush(RGB(24, 24, 28));
+             FillRect(mem, &tag, bg);
+             DeleteObject(bg);

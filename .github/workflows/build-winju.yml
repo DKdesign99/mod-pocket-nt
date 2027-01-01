@@ -1,7 +1,7 @@
 name: Build WinJU APK
 on:
   push:
-    paths: [".github/workflows/build-winju.yml", "WinJU-0.5.6-v2.zip", "winju-v2-fix.patch"]
+    paths: [".github/workflows/build-winju.yml", "WinJU-0.5.6-v4.zip", "winju-v4-fix.patch"]
   workflow_dispatch:
     inputs:
       app_id:
@@ -25,8 +25,8 @@ jobs:
       - name: Ekstrak source
         working-directory: .
         run: |
-          unzip -q WinJU-0.5.6-v2.zip -d src
-          patch -p1 -d src < winju-v2-fix.patch
+          unzip -q WinJU-0.5.6-v4.zip -d src
+          patch -p1 -d src < winju-v4-fix.patch
           chmod +x src/WinJU-0.5.6/scripts/*.sh src/WinJU-0.5.6/scripts/*.py
       - uses: actions/setup-java@v4
         with:
@@ -45,7 +45,7 @@ jobs:
           KS_PASS: ${{ secrets.WINJU_KEYSTORE_PASS }}
         run: |
           mkdir -p ~/.android
-          echo "WINJU_VERSION_CODE=$((62 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
+          echo "WINJU_VERSION_CODE=$((64 + GITHUB_RUN_NUMBER))" >> "$GITHUB_ENV"
           echo "POCKETNT_KEYSTORE=/home/runner/.android/winju.keystore" >> "$GITHUB_ENV"
           if [ "$POCKETNT_APP_ID" = "com.winju.app" ]; then
             echo "POCKETNT_KS_PASS=android" >> "$GITHUB_ENV"
@@ -75,7 +75,9 @@ jobs:
           yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "build-tools;36.0.0" "platforms;android-36" >/dev/null
           echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
       - name: Tes Rust
-        run: cargo test --manifest-path rust/pntgame/Cargo.toml
+        run: |
+          cargo test --manifest-path rust/pntgame/Cargo.toml
+          cargo test --manifest-path rust/winjublit/Cargo.toml
       - name: Build WinJU Android APK
         run: ./scripts/build_apk.sh
       - uses: actions/upload-artifact@v4
